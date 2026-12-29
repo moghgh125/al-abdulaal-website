@@ -14,6 +14,7 @@ export default function shell(t, a, file) {
     ['workers.html?type=transfer', _('نقل خدمات', 'Service transfer'), _('عمالة داخل المملكة', 'Already in the Kingdom'), 'worker-et', 301, 877, 'slate']].map(x => [P + x[0], ...x.slice(1)]);
   const more = [['renew.html', _('تجديد عقد', 'Contract renewal'), _('لعاملة تعمل لديك', 'For someone who works for you')], ['professional.html', _('عمالة مهنية', 'Professional staff'), _('للمنشآت والمؤسسات', 'For companies and institutions')], ['by-name.html', _('خدمة معروفة', 'Recruit by name'), _('عاملة تعرفها بالاسم', 'Someone you already know')]].map(x => [P + x[0], ...x.slice(1)]);
   const info = [[at('#countries'), _('دول الاستقدام', 'Countries')], [at('#steps'), _('خطوات الاستقدام', 'How it works')], [P + 'musaned.html', _('منصة مساند', 'Musaned platform')], [P + 'policies.html', _('الحقوق والسياسات', 'Rights and policies')], [P + 'faq.html', _('الأسئلة الشائعة', 'Questions')]];
+  const pages = info.slice(2); // the menus list pages only; countries and steps are sections of the home page and stay in the footer links
   const L = { home: _('الرئيسية', 'Home'), services: _('خدماتنا', 'Services'), info: _('عن الاستقدام', 'About recruitment'), about: _('من نحن', 'About us'), contact: _('تواصل معنا', 'Contact'), login: _('تسجيل الدخول', 'Sign in') };
   const area = { services: ['workers', 'worker', 'renew', 'professional', 'by-name'], info: ['musaned', 'policies', 'faq'] }, inArea = k => area[k].includes(file.replace('.html', ''));
   const drop = (id, label, body) => `<div class="mn" data-mn><button type="button" class="${inArea(id) ? 'is-area' : ''}" aria-expanded="false" aria-controls="mn-${id}">${label}${down}</button><div class="mn__p mn__p--${id}" id="mn-${id}">${body}</div></div>`;
@@ -24,7 +25,7 @@ export default function shell(t, a, file) {
     <nav class="head__nav" aria-label="${t.navLabel}">
       ${home ? link('#top', L.home) : link('../index.html', L.home)}
       ${drop('services', L.services, `<div class="mn__g">${main.map(([h, n, s, src, w, hh, c]) => `<a class="mn__c" href="${h}" data-page><span class="mn__h mn__h--${c}"><i></i><span><img src="${img}people/${src}.webp" width="${w}" height="${hh}" alt="" loading="lazy"></span></span><b>${n}</b><small>${s}</small></a>`).join('')}</div><div class="mn__s">${more.map(([h, n, s]) => link(h, `<b>${n}</b><small>${s}</small>`)).join('')}</div>`)}
-      ${drop('info', L.info, info.map(([h, n]) => link(h, `${roofIcon}<b>${n}</b>`)).join(''))}
+      ${drop('info', L.info, pages.map(([h, n]) => link(h, `${roofIcon}<b>${n}</b>`)).join(''))}
       ${link(P + 'about.html', L.about)}
       ${link(P + 'contact.html', L.contact)}
     </nav>
@@ -36,7 +37,7 @@ export default function shell(t, a, file) {
   <div class="menu__top"><img src="${img}logo-white.svg" width="205" height="50" alt=""><button type="button" class="menu__x" data-menu-close><span class="sr">${t.close}</span><i></i><i></i></button></div>
   <nav class="menu__nav menu__nav--b" aria-label="${t.navLabel}">
     ${home ? link('#top', L.home) : link('../index.html', L.home)}
-    ${[['services', L.services, [...main, ...more]], ['info', L.info, info]].map(([id, n, l]) => `<div class="mg${inArea(id) ? ' is-open' : ''}" data-mg><button type="button" aria-expanded="${inArea(id)}" aria-controls="mg-${id}">${n}${down}</button><div class="mg__l" id="mg-${id}"><div>${l.map(([h, m]) => link(h, m)).join('')}</div></div></div>`).join('')}
+    ${[['services', L.services, [...main, ...more]], ['info', L.info, pages]].map(([id, n, l]) => `<div class="mg${inArea(id) ? ' is-open' : ''}" data-mg><button type="button" aria-expanded="${inArea(id)}" aria-controls="mg-${id}">${n}${down}</button><div class="mg__l" id="mg-${id}"><div>${l.map(([h, m]) => link(h, m)).join('')}</div></div></div>`).join('')}
     ${link(P + 'about.html', L.about)}
     ${link(P + 'contact.html', L.contact)}
     ${link(P + 'login.html', L.login)}

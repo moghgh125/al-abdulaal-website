@@ -6,12 +6,12 @@
 
   /* ---- depth: scroll and mouse ---- */
   const hero = $('[data-hero]'), scenes = [hero, $('[data-countries]')], crew = $('.about__scene');
-  const zoom = $$('.svc__img, .step .house__win>img, .faq__h .house__win>img, .contact__h .house__win>img'); 
+  const zoom = $$('.svc__img, .sv .house__win>img, .step .house__win>img, .faq__h .house__win>img, .contact__h .house__win>img'); 
   if (!calm.matches) {
     zoom.forEach(i => i.dataset.z = ''); const clamp = v => Math.max(0, Math.min(1, v)); let q;
     const depth = () => { q = 0; const vh = innerHeight, y = scrollY;
-      const zs = zoom.map(i => { const r = i.closest('.house__body').getBoundingClientRect(); return clamp((vh - r.top) / (vh * .62)); }), sz = crew.getBoundingClientRect(), on = y > 0 && y < hero.offsetHeight;
-      zoom.forEach((i, n) => i.style.setProperty('--z', zs[n].toFixed(3))); crew.style.setProperty('--sz', clamp((vh - sz.top) / (vh * .85)).toFixed(3)); hero.classList.toggle('is-moving', on); if (on) hero.style.setProperty('--sc', y); };
+      const zs = zoom.map(i => { const r = i.closest('.house__body').getBoundingClientRect(); return clamp((vh - r.top) / (vh * .62)); }), sz = crew?.getBoundingClientRect(), on = y > 0 && y < hero.offsetHeight;
+      zoom.forEach((i, n) => i.style.setProperty('--z', zs[n].toFixed(3))); crew?.style.setProperty('--sz', clamp((vh - (sz?.top || 0)) / (vh * .85)).toFixed(3)); hero.classList.toggle('is-moving', on); if (on) hero.style.setProperty('--sc', y); };
     addEventListener('scroll', () => { q ||= requestAnimationFrame(depth); }, { passive: true }); addEventListener('resize', depth); depth();
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) scenes.forEach(s => { let goal = 0, now = 0, run; const step = () => { now += (goal - now) * .09; s.style.setProperty('--mx', now.toFixed(3)); run = Math.abs(goal - now) > .002 ? requestAnimationFrame(step) : 0; }; s.addEventListener('pointermove', e => { goal = e.clientX / innerWidth * 2 - 1; run ||= requestAnimationFrame(step); }); s.addEventListener('pointerleave', () => { goal = 0; run ||= requestAnimationFrame(step); }); });
   }
@@ -61,7 +61,7 @@
   place(); addEventListener('resize', place); document.fonts?.ready.then(place);
 
   /* ---- steps: scrolling draws the line; each roof settles once the line has drawn its house ---- */
-  const steps = $('[data-steps]'), scene = $('.steps__scene', steps), els = $$('.step', steps), path = $('.steps__line path', steps), tip = $('.steps__tip', steps), wide = matchMedia('(min-width:701px)'); let best = 0;
+  const steps = $('[data-steps]'); if (steps) { const scene = $('.steps__scene', steps), els = $$('.step', steps), path = $('.steps__line path', steps), tip = $('.steps__tip', steps), wide = matchMedia('(min-width:701px)'); let best = 0;
   if (calm.matches) { els.forEach(s => s.classList.add('is-in')); path.style.setProperty('--draw', 1); }
   else {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !wide.matches) e.target.classList.add('is-in'); }), { threshold: .2 }); els.forEach(s => io.observe(s));
@@ -71,7 +71,7 @@
       if (p <= best && best) return; best = p; const at = start + (end - start) * p; path.style.setProperty('--draw', p >= 1 ? 1 : p ? at : 0); const c = path.getPointAtLength(at * total); tip.setAttribute('cx', c.x); tip.setAttribute('cy', c.y); tip.classList.toggle('is-on', p > .01 && p < 1); els.forEach((s, i) => p >= marks[i] && s.classList.add('is-in'));
     };
     let t; addEventListener('scroll', () => { if (!t) { t = 1; requestAnimationFrame(() => { t = 0; draw(); }); } }, { passive: true }); addEventListener('resize', draw); draw();
-  }
+  } }
 
   /* ---- questions: one open per column ---- */
   const openQ = (qa, on) => { if (on) $$('.qa.is-open', qa.parentElement).forEach(o => o !== qa && openQ(o, false)); qa.classList.toggle('is-open', on); $('.qa__q', qa).setAttribute('aria-expanded', on); };
@@ -93,5 +93,9 @@
   $('[data-again]', form).addEventListener('click', () => { ok.hidden = true; body.hidden = false; F.name.focus({ preventScroll: true }); });
   const fill = o => { ok.hidden = true; body.hidden = false; if (o.service) { F.service.value = o.service; test('service'); } if (o.nat !== undefined) F.nat.value = o.nat; if (o.msg && (!F.msg.value || F.msg.dataset.auto === F.msg.value)) { F.msg.value = o.msg; F.msg.dataset.auto = o.msg; } };
   $$('[data-service]').forEach(a => a.addEventListener('click', () => fill({ service: a.dataset.service, nat: a.hasAttribute('data-country-btn') ? tabs[cur].dataset.k : undefined })));
-  $('[data-finder]').addEventListener('submit', e => { e.preventDefault(); const f = e.target.elements; fill({ service: 'recruit', nat: f.nat.value, msg: d.pre.replace('{j}', f.job.value).replace('{e}', f.exp.value) }); go($('#contact')); });
+  /* Home A: the search card and the country button open the CV list. Numbers are the ids the office system uses */
+  const NAT = { ph: 174, id: 302, et: 300, bd: 18 }, listUrl = (page, o) => page + '?' + new URLSearchParams(Object.entries({ type: 'estqdam', ...o }).filter(x => x[1]));
+  const openList = (page, o) => { const a = document.createElement('a'); a.href = listUrl(page, o); a.dataset.page = ''; a.hidden = true; document.body.append(a); a.click(); };
+  $('[data-country-go]')?.addEventListener('click', e => { e.currentTarget.href = listUrl('workers.html', { nationality_id: NAT[tabs[cur].dataset.k] }); });
+  $('[data-finder]').addEventListener('submit', e => { e.preventDefault(); const f = e.target.elements; if (e.target.dataset.go) return openList(e.target.dataset.go, { job: [1, 2, 5][f.job.selectedIndex], nationality_id: NAT[f.nat.value], experience_status: ['', 'has_experience', 'no_experience'][f.exp.selectedIndex] }); fill({ service: 'recruit', nat: f.nat.value, msg: d.pre.replace('{j}', f.job.value).replace('{e}', f.exp.value) }); go($('#contact')); });
 })();

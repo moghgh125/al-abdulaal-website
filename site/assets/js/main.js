@@ -4,7 +4,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* headlines: each word gets its own mask, so words can rise one after the other */
-  $$('.hero h1, h2[data-r]').forEach(h => { let n = 0; const split = p => [...p.childNodes].forEach(c => { if (c.nodeType === 1) return split(c); if (c.nodeType !== 3) return; const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t.trim()) return f.append(t); const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.style.setProperty('--n', n++); s.textContent = t; w.append(s); f.append(w); }); c.replaceWith(f); }); split(h); });
+  $$('.hero h1, .ph h1, .au h1, h2[data-r]').forEach(h => { let n = 0; const split = p => [...p.childNodes].forEach(c => { if (c.nodeType === 1) return split(c); if (c.nodeType !== 3) return; const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t.trim()) return f.append(t); const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.style.setProperty('--n', n++); s.textContent = t; w.append(s); f.append(w); }); c.replaceWith(f); }); split(h); });
 
   /* the opening: the finished logo flies to its place in the header. Any click, key or scroll skips it */
   const root = document.documentElement;
@@ -28,7 +28,7 @@
   head.addEventListener('focusin', () => head.classList.contains('is-fixed') && head.classList.add('is-shown'));
 
   /* mark the section being read */
-  const links = $$('.head__nav a');
+  const links = $$('.head__nav a').filter(a => a.getAttribute('href')[0] === '#');
   if (links.length) {
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => { const on = l.hash === '#' + e.target.id; l.classList.toggle('is-here', on); on ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'); }); }), { rootMargin: '-45% 0px -50%' });
     $$('main section[id]').forEach(s => seen.observe(s));
@@ -66,7 +66,7 @@
   document.addEventListener('click', e => {
     const a = e.target.closest('a[data-page]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     if (calm.matches) return; e.preventDefault(); try { sessionStorage.setItem('roof', '1'); } catch (_) {}
-    document.documentElement.classList.remove('from-roof'); document.documentElement.classList.add('leave'); setTimeout(() => location.href = a.href + location.hash, 480);
+    document.documentElement.classList.remove('from-roof'); document.documentElement.classList.add('leave'); setTimeout(() => location.href = a.href + (a.lang ? location.hash : ''), 480);
   });
   addEventListener('pageshow', e => { if (e.persisted) { document.documentElement.classList.remove('leave'); sessionStorage.removeItem('roof'); } });
 })();

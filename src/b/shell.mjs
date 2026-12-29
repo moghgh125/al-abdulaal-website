@@ -61,7 +61,7 @@ export default function shell(t, a, file) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${title} | ${_('آل عبدالعال للاستقدام', 'Al-Abdulaal Recruitment')}</title>
+<title>${title} | ${t.footer.company}</title>
 <meta name="description" content="${desc}">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="${{ 'on-teal': '#4CB7AF', 'on-paper': '#F3F6F5', 'on-dark': '#17313F', 'on-slate': '#7998AC' }[tone]}">

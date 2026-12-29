@@ -28,7 +28,7 @@ export default function cv(s, q, t) {
     <label class="f"><span>${_('المهنة', 'Role')}</span><span class="sel"><select name="job"><option value="">${_('الكل', 'All')}</option>${q.opts(Object.entries(JOBS).map(([k, v]) => [k, L(v)]))}</select>${s.down}</span></label>
     ${radios('nationality_id', _('الجنسية', 'Nationality'), [174, 302, 300, 18].map(k => [k, NATIONS[k][ar ? 1 : 2], NATIONS[k][0]]))}
     ${radios('experience_status', _('الخبرة', 'Experience'), [['has_experience', _('سبق العمل', 'Has worked')], ['no_experience', _('بدون خبرة', 'No experience')]])}
-    ${radios('age', _('العمر', 'Age'), [['21_30', _('21 إلى 30', '21 to 30')], ['31_40', _('31 إلى 40', '31 to 40')], ['41_50', _('41 إلى 50', '41 to 50')]])}
+    ${radios('age', _('العمر', 'Age'), [['21_30', _('٢١ إلى ٣٠', '21 to 30')], ['31_40', _('٣١ إلى ٤٠', '31 to 40')], ['41_50', _('٤١ إلى ٥٠', '41 to 50')]])}
     <button type="button" class="under" data-clear hidden>${_('مسح الخيارات', 'Clear options')}</button>
     <button type="button" class="btn btn--teal btn--full flt__go" data-sheet-go><span></span></button>
   </form>

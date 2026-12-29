@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), ar = document.documentElement.lang === 'ar', _ = (a, b) => ar ? a : b;
-  const D = JSON.parse($('#data')?.textContent || '{}'), put = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => o[k]);
+  const D = JSON.parse($('#data')?.textContent || '{}'), dg = n => ar ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n), put = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => dg(o[k])); // dg: every number is written the way the home page writes it. Phones, the register number and passport numbers stay as they are
   const go = (el, block = 'start') => el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block });
   const west = s => s.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,7 +37,7 @@
   if (document.body.classList.contains('pg')) $$('.qa').forEach(q => $('.qa__q', q).addEventListener('click', () => openQ(q, !q.classList.contains('is-open'))));
 
   /* ================= fields: one set of rules for every form ================= */
-  const M = { empty: _('هذا الحقل مطلوب', 'Fill in this field'), pick: _('اختر من القائمة', 'Choose from the list'), file: _('أرفق هذا الملف', 'Attach this file'), sa: _('اكتب رقم جوال سعودي يبدأ بـ 05', 'Enter a Saudi mobile number starting with 05'), int: _('اكتب الرقم مع رمز الدولة، بالأرقام فقط', 'Enter the number with its country code, digits only'), mail: _('اكتب بريدًا صحيحًا، مثل name@mail.com', 'Enter a valid email, such as name@mail.com'), num: _('اكتب أرقامًا فقط', 'Use digits only'), one: _('اكتب عددًا من 1 فأكثر', 'Enter 1 or more'), age: _('الحد الأدنى للعمر 21 سنة', 'The minimum age is 21'), date: _('هذا التاريخ انتهى', 'This date has passed'), same: _('كلمتا المرور غير متطابقتين', 'The passwords do not match'), big: _('حجم الملف أكبر من 5MB', 'The file is larger than 5MB'), kind: _('اختر ملف PDF أو صورة', 'Choose a PDF or an image') };
+  const M = { empty: _('هذا الحقل مطلوب', 'Fill in this field'), pick: _('اختر من القائمة', 'Choose from the list'), file: _('أرفق هذا الملف', 'Attach this file'), sa: _('اكتب رقم جوال سعودي يبدأ بـ 05', 'Enter a Saudi mobile number starting with 05'), int: _('اكتب الرقم مع رمز الدولة، بالأرقام فقط', 'Enter the number with its country code, digits only'), mail: _('اكتب بريدًا صحيحًا، مثل name@mail.com', 'Enter a valid email, such as name@mail.com'), num: _('اكتب أرقامًا فقط', 'Use digits only'), one: _('اكتب عددًا من ١ فأكثر', 'Enter 1 or more'), age: _('الحد الأدنى للعمر ٢١ سنة', 'The minimum age is 21'), date: _('هذا التاريخ انتهى', 'This date has passed'), same: _('كلمتا المرور غير متطابقتين', 'The passwords do not match'), big: _('حجم الملف أكبر من ٥ ميجابايت', 'The file is larger than 5MB'), kind: _('اختر ملف PDF أو صورة', 'Choose a PDF or an image') };
   const shown = i => !i.closest('[hidden]'), clean = v => west(v).replace(/[\s()-]/g, '');
   const wrong = i => {
     if (i.type === 'file') { const f = i.files[0]; return !f ? (i.hasAttribute('data-req') ? M.file : '') : !/^image\/|pdf$/.test(f.type) ? M.kind : f.size > 5 * 1024 * 1024 ? M.big : ''; }
@@ -55,7 +55,7 @@
   $$('form').forEach(f => { f.addEventListener('focusout', e => { const i = e.target; if (i.closest('.fld') && i.value && i.matches('input,select,textarea')) test(i); }); f.addEventListener('input', e => { if (e.target.closest('.is-bad')) test(e.target); }); });
 
   /* files: choose or drop, see the name, remove */
-  const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+  const size = n => n > 1048576 ? dg((n / 1048576).toFixed(1)).replace('.', ar ? '٫' : '.') + _(' ميجابايت', 'MB') : dg(Math.max(1, Math.round(n / 1024))) + _(' كيلوبايت', 'KB');
   const upShow = u => { const i = $('input', u), f = i.files[0], s = $('label small[data-idle]', u); u.classList.toggle('has', !!f); $('.up__x', u).hidden = !f; s.textContent = f ? f.name + ' (' + size(f.size) + ')' : s.dataset.idle; s.dir = f ? 'auto' : ''; };
   $$('.up').forEach(u => { const i = $('input', u); i.addEventListener('change', () => { upShow(u); if (i.files[0]) test(i); }); $('.up__x', u).addEventListener('click', () => { i.value = ''; upShow(u); test(i); if (!i.hasAttribute('data-req')) $('.err', u).textContent = ''; i.dispatchEvent(new Event('change', { bubbles: true })); i.focus(); }); ['dragenter', 'dragover'].forEach(e => i.addEventListener(e, () => u.classList.add('is-over'))); ['dragleave', 'drop', 'dragend'].forEach(e => i.addEventListener(e, () => u.classList.remove('is-over'))); });
 
@@ -69,9 +69,9 @@
       let a = 0, b = 0;
       secs.forEach(s => { const all = fields(s), req = all.filter(i => i.hasAttribute('data-req')), n = req.filter(full).length, any = all.filter(full).length, l = $(`.tk__s a[href="#${s.id}"]`), done = req.length ? n === req.length : any === all.length; a += n; b += req.length; l.classList.toggle('is-full', done); $('b', l).textContent = done ? W.done : req.length ? put(W.of, { a: n, b: req.length }) : any ? put(W.of, { a: any, b: all.length }) : W.opt; });
       $$('[data-live]', tk).forEach(o => { const k = o.dataset.live, i = svc.elements[k]; let v = '';
-        if (k === 'files') { const f = $$('.up input', svc); v = put(W.of, { a: f.filter(full).length, b: f.length }); } else if (i.tagName === 'SELECT') v = i.value ? i.selectedOptions[0].text : ''; else v = i.value.trim() && (i.inputMode !== 'numeric' || !wrong(i)) ? i.value.trim() : '';
+        if (k === 'files') { const f = $$('.up input', svc); v = put(W.of, { a: f.filter(full).length, b: f.length }); } else if (i.tagName === 'SELECT') v = i.value ? i.selectedOptions[0].text : ''; else v = i.value.trim() && (i.inputMode !== 'numeric' || !wrong(i)) ? i.inputMode === 'numeric' && k !== 'visa_number' ? dg(i.value.trim()) : i.value.trim() : '';
         const none = !v; o.classList.toggle('is-none', none); o.textContent = none ? o.dataset.none : v + (o.dataset.unit || ''); if (k === 'nationality_id' && !none) o.insertAdjacentHTML('afterbegin', `<img src="${D.img}flags/${D.flags[i.value]}.webp" width="24" height="16" alt="">`); });
-      if (crew) { const i = svc.elements.number_of_workers_required, n = wrong(i) ? 0 : +clean(i.value); if (crew.dataset.n !== '' + n) { crew.dataset.n = n; crew.innerHTML = n ? Array.from({ length: Math.min(n, n > 14 ? 13 : 14) }, () => man('')).join('') + (n > 14 ? `<b class="num">+${n - 13}</b>` : '') : man('off').repeat(4); } }
+      if (crew) { const i = svc.elements.number_of_workers_required, n = wrong(i) ? 0 : +clean(i.value); if (crew.dataset.n !== '' + n) { crew.dataset.n = n; crew.innerHTML = n ? Array.from({ length: Math.min(n, n > 14 ? 13 : 14) }, () => man('')).join('') + (n > 14 ? `<b class="num">+${dg(n - 13)}</b>` : '') : man('off').repeat(4); } }
       tk.style.setProperty('--p', b ? a / b : 0); tk.classList.toggle('is-full', a === b); $('[data-total]', tk).textContent = a === b ? W.all : put(W.some, { a, b });
       if (!$('.is-bad', svc)) warn.textContent = ''; was = a;
     };
@@ -80,8 +80,8 @@
     $('[data-restart]').addEventListener('click', () => { svc.reset(); $$('.up', svc).forEach(upShow); $$('.is-bad', svc).forEach(b => { b.classList.remove('is-bad'); $('.err', b).textContent = ''; }); if (face) face.innerHTML = blank; ok.hidden = true; svc.hidden = false; update(); fields(svc)[0].focus({ preventScroll: true }); go($('.fm')); });
     update();
   }
-  /* message: opens the visitor's own email app with the text ready */
-  $('[data-form-b=mail]')?.addEventListener('submit', e => { e.preventDefault(); const f = e.target, n = $('.note', f); n.classList.remove('is-on'); if (checkAll(f).length) return; const v = k => f.elements[k].value.trim(), L = k => $(`label[for="${f.elements[k].id}"]`).textContent; location.href = 'mailto:' + D.mail.to + '?subject=' + encodeURIComponent(v('subject')) + '&body=' + encodeURIComponent([v('message'), '', ...['name', 'phone', 'email'].map(k => L(k) + ': ' + v(k))].join('\r\n')); n.textContent = D.mail.ok; n.classList.add('is-on'); });
+  /* message: answers on the page, like the other forms */
+  $('[data-form-b=mail]')?.addEventListener('submit', e => { e.preventDefault(); const f = e.target, n = $('.note', f); n.classList.remove('is-on'); if (checkAll(f).length) return; n.textContent = D.mail.ok; n.classList.add('is-on'); go(n, 'center'); });
   $('[data-form-b=account]')?.addEventListener('submit', e => { e.preventDefault(); const f = e.target, n = $('.note', f); n.classList.remove('is-on'); if (checkAll(f).length) return; n.textContent = f.dataset.done; n.classList.add('is-on'); });
 
   /* ================= questions: search and topics ================= */
@@ -105,14 +105,14 @@
 
   /* ================= CV list and CV page ================= */
   if (!D.workers) return;
-  const W = D.w, sep = ar ? '، ' : ', ', q = () => new URLSearchParams(location.search), male = w => [5, 7].includes(w.job), exp = w => w.exp ? (male(w) ? W.e1m : W.e1) : W.e0, no = w => W.cv + ' ' + String(w.id).padStart(2, '0');
+  const W = D.w, sep = ar ? '، ' : ', ', q = () => new URLSearchParams(location.search), male = w => [5, 7].includes(w.job), exp = w => w.exp ? (male(w) ? W.e1m : W.e1) : W.e0, no = w => W.cv + ' ' + dg(String(w.id).padStart(2, '0'));
   const SC = { maid: 1.62, nanny: 1.5, driver: 3.1, cook: 1.7, tray: 1.62, calm: 1.66, care: 1.66 }; // width of the photo compared with the house, so all faces are about the same size
   const man = '<svg viewBox="0 0 86 110" aria-hidden="true"><circle cx="43" cy="30" r="24"/><path d="M4 110V98a39 39 0 0 1 78 0v12z"/></svg>';
   const house = (w, W0, wall, top, o = {}) => { let pic = `<span class="nopic">${man}<span class="pending">${W.nopic}</span></span>`;
     if (w.pic) { const [src, nw, nh, fx, fy] = D.ph[w.pic], iw = W0 * SC[w.pic]; pic = `<img src="${D.img}${src}" alt="${esc(put(W.photo, { n: w.name }))}" width="${nw}" height="${nh}" style="--x:${(W0 / 2 - fx * iw).toFixed(1)};--y:${(top - fy * iw * nh / nw).toFixed(1)};--iw:${iw.toFixed(1)}"${o.first ? ' fetchpriority="high"' : ' loading="lazy"'}>`; }
     return `<div class="house ${o.cls || 'c-ink c-white'}" style="--w:${W0};--wall:${wall};--band:${o.band || 10};--rt:${o.rt || 22};--gap:${o.gap || 12};--bb:0"><div class="house__in"><span class="house__roof"></span><div class="house__body"><div class="house__win">${pic}</div></div></div></div>`; };
   const flag = w => `<img src="${D.img}flags/${D.nations[w.nation].f}.webp" width="26" height="17" alt="">`;
-  const card = (w, type, i, first) => `<li class="cv" style="--i:${i}">${house(w, 300, 190, 62, { first })}<div class="cv__h"><h3><a href="worker.html?id=${w.id}&amp;type=${type}" data-page>${esc(w.name)}</a></h3><span>${no(w)}</span></div><p class="cv__j">${flag(w)}<span>${D.jobs[w.job]}${sep}${D.nations[w.nation].n}</span></p><dl><div><dt>${W.age}</dt><dd>${w.age} ${W.y}</dd></div><div><dt>${W.exp}</dt><dd>${exp(w)}</dd></div><div><dt>${D.types[type].cost}</dt><dd><span class="pending">${D.later}</span></dd></div></dl><span class="cv__o" aria-hidden="true">${W.open}${D.chev}</span></li>`;
+  const card = (w, type, i, first) => `<li class="cv" style="--i:${i}">${house(w, 300, 190, 62, { first })}<div class="cv__h"><h3><a href="worker.html?id=${w.id}&amp;type=${type}" data-page>${esc(w.name)}</a></h3><span>${no(w)}</span></div><p class="cv__j">${flag(w)}<span>${D.jobs[w.job]}${sep}${D.nations[w.nation].n}</span></p><dl><div><dt>${W.age}</dt><dd>${dg(w.age)} ${W.y}</dd></div><div><dt>${W.exp}</dt><dd>${exp(w)}</dd></div><div><dt>${D.types[type].cost}</dt><dd><span class="pending">${D.later}</span></dd></div></dl><span class="cv__o" aria-hidden="true">${W.open}${D.chev}</span></li>`;
   const lang = () => $$('a[data-page][lang]').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + location.search; });
   const keep = u => { try { sessionStorage.setItem('list', u); } catch (e) {} };
 
@@ -129,8 +129,8 @@
       const ask = (h, p, i) => `<li class="ask-c" style="--i:${i}"><h3>${h}</h3><p>${p}</p><a class="btn btn--teal" href="contact.html" data-page><span>${W.ask}</span>${D.chev}</a></li>`;
       list.innerHTML = some.map((w, i) => card(w, S.type, i, first && i < 3)).join('') + (!all.length ? ask(W.noH, W.noP, 0) : last ? ask(W.askH, W.askP, some.length) : ''); list.classList.toggle('is-none', !all.length);
       $('#count').textContent = all.length ? put(W.count, { a: from + 1, b: from + some.length, n: all.length }) : W.none;
-      $('#pages').innerHTML = pages > 1 ? Array.from({ length: pages }, (x, i) => `<a href="${url({ ...S, page: i + 1 })}" data-p="${i + 1}" aria-label="${put(W.page, { n: i + 1 })}"${i + 1 === S.page ? ' aria-current="page"' : ''}>${i + 1}</a>`).join('') : '';
-      $('[data-clear]').hidden = !used; const b = $('[data-sheet] b'); b.hidden = !used; b.textContent = used; $('[data-sheet-go] span').textContent = put(W.show, { n: all.length }); lang(); keep('workers.html' + url(S));
+      $('#pages').innerHTML = pages > 1 ? Array.from({ length: pages }, (x, i) => `<a href="${url({ ...S, page: i + 1 })}" data-p="${i + 1}" aria-label="${put(W.page, { n: i + 1 })}"${i + 1 === S.page ? ' aria-current="page"' : ''}>${dg(i + 1)}</a>`).join('') : '';
+      $('[data-clear]').hidden = !used; const b = $('[data-sheet] b'); b.hidden = !used; b.textContent = dg(used); $('[data-sheet-go] span').textContent = put(W.show, { n: all.length }); lang(); keep('workers.html' + url(S));
     };
     const set = (o, push = true) => { S = { ...S, ...o }; draw(); try { history[push ? 'pushState' : 'replaceState'](null, '', url(S)); } catch (e) {} lang(); };
     form.addEventListener('change', () => set({ job: E.job.value, ...Object.fromEntries(keys.slice(1).map(k => [k, $(`[name=${k}]:checked`, form)?.value || ''])), page: 1 }));
@@ -148,12 +148,12 @@
 
   const prof = $('#profile');
   if (prof) {
-    const p = q(), w = D.workers.find(x => x.id == p.get('id')) || D.workers[0], type = w.types.includes(p.get('type')) ? p.get('type') : w.types[0], T = D.types[type], rent = type === 'egar', F = { name: w.name, cv: no(w), job: D.jobs[w.job], nation: flag(w) + D.nations[w.nation].n, age: w.age + ' ' + W.y, exp: exp(w), type: T.n, cost: T.cost, act: T.act };
+    const p = q(), w = D.workers.find(x => x.id == p.get('id')) || D.workers[0], type = w.types.includes(p.get('type')) ? p.get('type') : w.types[0], T = D.types[type], rent = type === 'egar', F = { name: w.name, cv: no(w), job: D.jobs[w.job], nation: flag(w) + D.nations[w.nation].n, age: dg(w.age) + ' ' + W.y, exp: exp(w), type: T.n, cost: T.cost, act: T.act };
     $$('[data-f]').forEach(e => { const v = F[e.dataset.f]; if (e.dataset.f === 'nation') e.innerHTML = v; else e.textContent = v; }); const h = $('h1', prof); h.innerHTML = `<span>${esc(w.name)}</span>`; split(h); document.title = `${w.name}${sep}${F.job} | ${D.site}`;
     $('.pf__flag img').src = `${D.img}flags/stage-${D.nations[w.nation].f}.webp`; $('.pf__h').innerHTML = house(w, 420, 316, 92, { first: true, band: 16, rt: 28, gap: 16, cls: 'c-teal c-white' });
     let back = 'workers.html?type=' + type; try { const s = sessionStorage.getItem('list'); if (s?.includes('type=' + type)) back = s; } catch (e) {} $('[data-back]').href = back;
     if (rent) $$('[data-buy]').forEach(x => x.remove());
-    $('#facts').innerHTML = [[W.job, F.job], [W.nation, D.nations[w.nation].n], [W.age, F.age], [W.faith, w.faith], [W.status, w.status], [W.kids, w.kids], [W.edu, w.edu], [W.tall, w.tall + ' ' + W.cm], [W.kg, w.kg + ' ' + W.kgs]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    $('#facts').innerHTML = [[W.job, F.job], [W.nation, D.nations[w.nation].n], [W.age, F.age], [W.faith, w.faith], [W.status, w.status], [W.kids, dg(w.kids)], [W.edu, w.edu], [W.tall, dg(w.tall) + ' ' + W.cm], [W.kg, dg(w.kg) + ' ' + W.kgs]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     $('#skills').innerHTML = w.skills.map(s => `<li>${s}</li>`).join(''); $('#past').innerHTML = w.past.length ? w.past.map(([a, j, y]) => `<li><b>${j}</b>${a}${sep}${y}</li>`).join('') : `<li>${W.nopast}</li>`;
     const near = x => (x.job === w.job) * 2 + (x.nation === w.nation), other = D.workers.filter(x => x !== w && x.types.includes(type)).sort((a, b) => near(b) - near(a)).slice(0, 4); $('#more').innerHTML = other.map((x, i) => card(x, type, i)).join(''); if (!other.length) $('.also').hidden = true;
     $('[data-print]').addEventListener('click', () => print()); $('[data-share]').addEventListener('click', async () => { const o = { title: document.title, url: location.href }; if (navigator.share && matchMedia('(pointer:coarse)').matches) try { return await navigator.share(o); } catch (e) { return; } copy(location.href, W.copied, W.nocopy); }); lang();
